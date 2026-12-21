@@ -3,7 +3,7 @@
 // The scored window is 72 hourly bars that do not exist yet when this is
 // written, so nothing here is fitted to a schedule. The bot sits in cash
 // until a symbol capitulates -- at least 8.5% below its 24-bar high with
-// a 12-bar return of -4.5% or worse -- then buys a 15%-of-equity tranche.
+// a 12-bar return of -4.5% or worse -- then buys a 14%-of-equity tranche.
 // A second tranche is added only on a deeper washout (another 3.5 points
 // of drawdown), capped under the 25% weight limit, and total exposure
 // never exceeds 90% of equity.
@@ -42,7 +42,7 @@ const MAX_TRANCHES = 2;
 const TAKE_PROFIT = 0.09;
 const STOP_LOSS = 0.08;
 const MAX_HOLD = 72;
-const COOLDOWN = 6;
+const COOLDOWN = 5;
 const MAX_EXPOSURE = 0.9;
 const MAX_POSITION = 0.24;
 const MIN_SEQ = 12;
