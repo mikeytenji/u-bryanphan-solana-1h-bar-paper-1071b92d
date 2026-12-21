@@ -36,7 +36,7 @@ import type { BarsState, OrderInput } from './vendor/makefun-bars.ts';
 
 const DIP = 0.085;
 const R12_MIN = 0.045;
-const SIZE = 0.15;
+const SIZE = 0.14;
 const STEP_DIP = 0.035;
 const MAX_TRANCHES = 2;
 const TAKE_PROFIT = 0.09;

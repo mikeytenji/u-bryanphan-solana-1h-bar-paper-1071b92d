@@ -15,7 +15,7 @@ The bot sits in cash until a symbol capitulates, then rides the bounce
 and recycles the capital:
 
 - **Entry:** a symbol at least 8.5% below its 24-bar high with a 12-bar
-  return of -4.5% or worse gets a 15%-of-equity tranche. A second tranche
+  return of -4.5% or worse gets a 14%-of-equity tranche. A second tranche
   is added only on a deeper washout (another 3.5 points of drawdown),
   capped under the 25% weight limit; total exposure never exceeds 90%.
 - **Exits:** take profit at +9% over average cost, stop out at -8%, or
@@ -36,9 +36,9 @@ reads only closes it has already been sent.
 
 ## Dev-window result (grade-local, kit arbiter)
 
-Net PnL +490.96 USDC on 10,000 USDC paper capital (buy-and-hold baseline:
--869.34), max drawdown 2.52%, 16 trades, guardrails met; at 2x fees
-+469.98 USDC. The final window is unseen, so this is a robustness check,
+Net PnL +499.87 USDC on 10,000 USDC paper capital (buy-and-hold baseline:
+-869.34), max drawdown 2.37%, 16 trades, guardrails met; at 2x fees
++478.88 USDC. The final window is unseen, so this is a robustness check,
 not a promise.
 
 Deterministic: no clock, environment, randomness, or network access.
