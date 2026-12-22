@@ -1,18 +1,21 @@
-// Solana 1H paper bot: capitulation dip-rider with recycle exits.
+// Solana 1H paper bot: capitulation dip-rider with retracement exits.
 //
 // The scored window is 72 hourly bars that do not exist yet when this is
 // written, so nothing here is fitted to a schedule. The bot sits in cash
-// until a symbol capitulates -- at least 8.5% below its 24-bar high with
-// a 12-bar return of -4.5% or worse -- then buys a 14%-of-equity tranche.
-// A second tranche is added only on a deeper washout (another 3.5 points
-// of drawdown), capped under the 25% weight limit, and total exposure
-// never exceeds 90% of equity.
+// until a symbol capitulates -- at least 7.5% below its 30-bar high with
+// a 12-bar return of -3.5% or worse, and not still in free fall (the
+// 3-bar return no worse than -2.5%) -- then buys a 14%-of-equity
+// tranche. A second tranche is added only on a deeper washout (another
+// 2.5 points of drawdown), capped under the 25% weight limit, and total
+// exposure never exceeds 90% of equity.
 //
 // Exits recycle capital instead of riding a position to the flatten:
-// take profit at +9% over average cost, stop out at -8%, and force an
-// exit after 72 bars. A 6-bar cooldown after a full exit stops the bot
-// re-buying the same falling knife on the next bar and churning the
-// 10 bps fee, 5 bps slippage and pool impact.
+// once a position is in profit and price has retraced to within 1.5% of
+// its 30-bar high, the bounce has done its work and the bot sells;
+// otherwise take profit at +9% over average cost, stop out at -8%, and
+// force an exit after 72 bars. A 5-bar cooldown after a full exit stops
+// the bot re-buying the same falling knife on the next bar and churning
+// the 10 bps fee, 5 bps slippage and pool impact.
 //
 // A trade floor guards the minimum-trades rule in a quiet or rising
 // window where no capitulation ever triggers: from bar 36, if fewer
@@ -21,9 +24,11 @@
 // it recycles half of the largest position (or buys momentum if flat).
 //
 // Parameters were chosen by grid search on the published dev window
-// (five overlapping 72-hour folds, a mirrored rising-market variant,
-// and a 2x-fee check), keeping the family centre whose neighbours also
-// held up rather than a single lucky threshold. Sells go first and
+// (five overlapping 72-hour folds, a mirrored rising-market variant, a
+// 2x-fee check, and block-bootstrap 72-hour paths), keeping the family
+// centre whose neighbours also held up rather than a single lucky
+// threshold; the retracement exit was the change that lifted every
+// fold's floor. Sells go first and
 // never fund buys in the same reply; matching buys are sent on the
 // following bar. Every order carries a 120 bps max-slippage cap.
 // Positions left open at the end are flattened by the harness.
@@ -34,10 +39,13 @@
 import { runBars } from './vendor/makefun-bars.ts';
 import type { BarsState, OrderInput } from './vendor/makefun-bars.ts';
 
-const DIP = 0.085;
-const R12_MIN = 0.045;
+const DIP = 0.075;
+const R12_MIN = 0.035;
 const SIZE = 0.14;
-const STEP_DIP = 0.035;
+const STEP_DIP = 0.025;
+const HIGH_WINDOW = 30;
+const STAB_R3 = 0.025;
+const EXIT_DRAWDOWN = 0.015;
 const MAX_TRANCHES = 2;
 const TAKE_PROFIT = 0.09;
 const STOP_LOSS = 0.08;
@@ -146,16 +154,18 @@ await runBars({
     for (const symbol of symbols) {
       const closes = history.get(symbol)!;
       const last = closes[closes.length - 1];
-      const high24 = Math.max(...closes.slice(-24));
-      const drawdown = last / high24 - 1;
+      const highWindow = Math.max(...closes.slice(-HIGH_WINDOW));
+      const drawdown = last / highWindow - 1;
       const r12 = trailingReturn(closes, 12);
+      const r3 = trailingReturn(closes, 3);
       const position = state.positions.get(symbol);
       const current = currentUsdc.get(symbol)!;
       if (position && current >= MIN_TRADE_USDC) {
         const cost = Number(position.cost) / 1000000;
         const gain = cost > 0 ? current / cost - 1 : 0;
         const hold = seq - (entryBar.get(symbol) ?? seq);
-        if (gain >= TAKE_PROFIT || gain <= -STOP_LOSS || hold >= MAX_HOLD) {
+        const retraced = gain > 0 && drawdown >= -EXIT_DRAWDOWN;
+        if (retraced || gain >= TAKE_PROFIT || gain <= -STOP_LOSS || hold >= MAX_HOLD) {
           sells.push({ side: 'sell', symbol, qty: position.qty, max_slippage_bps: SLIP_CAP_BPS });
           continue;
         }
@@ -169,7 +179,7 @@ await runBars({
           buys.push({ symbol, usdc: Math.min(SIZE * equity, 0.25 * equity - current) });
         }
       } else if (seq > (cooldownUntil.get(symbol) ?? -1)) {
-        if (drawdown <= -DIP && r12 <= -R12_MIN && exposure < MAX_EXPOSURE) {
+        if (drawdown <= -DIP && r12 <= -R12_MIN && r3 >= -STAB_R3 && exposure < MAX_EXPOSURE) {
           buys.push({ symbol, usdc: SIZE * equity });
         }
       }
