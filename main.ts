@@ -1,11 +1,12 @@
 // Solana hourly capitulation bot, grace revision.
 //
 // Wire protocol in plain terms: the harness opens with a hello message
-// naming the symbol universe, the starting capital and the caps. After
-// that hello, every hourly bar arrives as one batch, and the reply to
-// that batch is the list of orders decided from the bars seen so far.
-// Orders decided on one bar fill at the next bar, so this file never
-// assumes a fill it has not been told about in a later batch.
+// naming the symbol universe, the starting capital and the position
+// caps. After that hello, every hourly bar arrives as one batch, and
+// the reply to that batch is the list of orders decided from the bars
+// seen so far. Orders decided on one bar fill at the next bar, so
+// this file never assumes a fill it has not been told about in a
+// later batch: state only ever reflects fills already reported.
 //
 // Strategy idea: hourly Solana-ecosystem names tend to overshoot when
 // they fall. Rather than chase strength, the bot sits in cash and
@@ -347,17 +348,18 @@ function scanForEntries(
 
 // The unheld symbol with the strongest twelve-bar move, used only
 // by the late-run trade floor. Ties keep the earliest symbol met in
-// hello universe order.
+// hello universe order, because a later snapshot must beat the
+// strongest snapshot seen so far, not merely match it.
 function strongestUnheldMover(state: BarsState): string | null {
-  let champion: Snapshot | null = null;
+  let strongestSnap: Snapshot | null = null;
   for (const ticker of state.symbols.keys()) {
     const holding = state.positions.get(ticker);
     if (holding !== undefined && holding.qty > 0n) continue;
     const snap = snapshotOf(ticker);
     if (snap === null) continue;
-    if (champion === null || snap.move12 > champion.move12) champion = snap;
+    if (strongestSnap === null || snap.move12 > strongestSnap.move12) strongestSnap = snap;
   }
-  return champion === null ? null : champion.ticker;
+  return strongestSnap === null ? null : strongestSnap.ticker;
 }
 
 // Insurance for quiet or rising windows where washouts never come:
