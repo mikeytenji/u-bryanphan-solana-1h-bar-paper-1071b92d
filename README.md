@@ -16,13 +16,13 @@ and recycles the capital quickly:
 
 - **Entry:** a symbol at least 7.5% below its 30-bar high, still down
   over 12 bars, and not still in free fall (3-bar return no worse than
-  -2.5%), gets a volatility-scaled tranche (13% of equity at 1.4%
+  -2.7%), gets a volatility-scaled tranche (13% of equity at 1.4%
   hourly volatility, clamped between half and 1.8x). A second tranche
   is added only on a deeper washout (another 1 point of drawdown),
   capped under the 25% weight limit; total exposure never exceeds 90%.
 - **Exits:** once in profit and retraced to within 1.5% of the 30-bar
   high, sell - the bounce has done its work. A trailing exit banks a
-  bounce that rolls over 1.5% from its peak after a +3% gain.
+  bounce that rolls over 1.5% from its peak after a +3.4% gain.
   Otherwise take profit at +9% over average cost, stop out at -8%, or
   force an exit after 24 bars (the scored window is 72), with a 5-bar
   cooldown after a full exit so the same falling knife is not re-bought
@@ -43,9 +43,9 @@ reads only closes it has already been sent.
 
 ## Dev-window result (grade-local, kit arbiter)
 
-Net PnL +703.49 USDC on 10,000 USDC paper capital (buy-and-hold baseline:
+Net PnL +710.11 USDC on 10,000 USDC paper capital (buy-and-hold baseline:
 -869.34), max drawdown 1.90%, 15 trades, guardrails met; at 2x fees
-+673.70 USDC. The final window is unseen, so this is a robustness check,
++680.29 USDC. The final window is unseen, so this is a robustness check,
 not a promise.
 
 Deterministic: no clock, environment, randomness, or network access.

@@ -1,4 +1,4 @@
-// Solana 1H capitulation dip-rider, revision 4 (agent-fun/bars-replay/v1).
+// Solana 1H capitulation dip-rider, revision 5 (agent-fun/bars-replay/v1).
 //
 // Hourly Solana-ecosystem bars overreact on the way down. This bot waits
 // in cash for a washout: a symbol at least 7.5% under its 30-bar high,
@@ -27,13 +27,13 @@
 import { runBars } from './vendor/makefun-bars.ts';
 import type { BarsState, OrderInput } from './vendor/makefun-bars.ts';
 
-// --- parameters (plateau centres from the revision-4 grid) ------------------
+// --- parameters (plateau centres from the revision-5 grace grid) ------------
 const FIRST_BAR = 12; // earliest scored bar that may open a position
 const MIN_CLOSES = 13; // history needed before a symbol is considered
 const HIGH_BARS = 30; // reference-high window
 const WASHOUT = -0.075; // drawdown from the high that arms an entry
 const DOWN_12 = -0.01; // 12-bar return must still be at most this
-const FREEFALL_3 = -0.025; // 3-bar return must be at least this
+const FREEFALL_3 = -0.027; // 3-bar return must be at least this
 const ADD_STEP = 0.01; // extra drawdown demanded for the second tranche
 const MAX_TRANCHES = 2;
 const BASE_WEIGHT = 0.13; // tranche size before volatility scaling
@@ -46,7 +46,7 @@ const TAKE_PROFIT = 0.09;
 const STOP_LOSS = -0.08;
 const MAX_HOLD = 24; // bars; the scored window is 72
 const RETRACE = -0.015; // back within 1.5% of the high while green: leave
-const TRAIL_ARM = 0.03; // trailing exit arms above +3% gain
+const TRAIL_ARM = 0.034; // trailing exit arms above +3.4% gain
 const TRAIL_GIVEBACK = 0.015; // and fires on a 1.5% rollover from the peak
 const COOLDOWN = 5; // bars of rest after a position fully closes
 const FLOOR1_BAR = 44; // trade-count floor, first rung
